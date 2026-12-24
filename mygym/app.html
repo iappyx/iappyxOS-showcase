@@ -1,0 +1,2957 @@
+<!-- Built with iappyxOS — https://github.com/iappyx/iappyxOS -->
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#090d16">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>MyGym</title>
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & RESET
+       ========================================================================== */
+    :root {
+      --bg-app: #090d16;
+      --bg-header: #0d1322;
+      --bg-card: #101624;
+      --bg-input: #0c1220;
+      --border-subtle: #1e293b;
+      --border-input: #253349;
+      --accent: #ff7b1c;
+      --accent-dark: #ff6a00;
+      --accent-light: #ff8a2b;
+      --accent-grad: linear-gradient(135deg, #ff7b1c 0%, #ff6a00 100%);
+      --text-primary: #f8fafc;
+      --text-muted: #94a3b8;
+      --danger: #ef4444;
+      --danger-bg: rgba(239, 68, 68, 0.14);
+      --radius-card: 16px;
+      --radius-input: 12px;
+      --radius-pill: 9999px;
+      --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.45;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, textarea {
+      font-family: inherit;
+      color: inherit;
+      outline: none;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* ==========================================================================
+       STICKY HEADER
+       ========================================================================== */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background-color: rgba(13, 19, 34, 0.96);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding-top: env(safe-area-inset-top, 0px);
+    }
+
+    .header-inner {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .header-back-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: border-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .header-back-btn:active {
+      transform: scale(0.94);
+      border-color: var(--accent);
+    }
+
+    .brand-btn {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      text-align: left;
+      padding: 2px 4px 2px 0;
+      border-radius: 12px;
+      transition: opacity 0.15s ease;
+    }
+
+    .brand-btn:active {
+      opacity: 0.8;
+    }
+
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      flex-shrink: 0;
+      box-shadow: 0 4px 14px rgba(255, 123, 28, 0.25);
+    }
+
+    .brand-title {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+    }
+
+    .brand-title .white {
+      color: var(--text-primary);
+    }
+
+    .brand-title .orange {
+      color: var(--accent);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .header-icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+    }
+
+    .header-icon-btn:active {
+      transform: scale(0.94);
+      color: var(--text-primary);
+      border-color: var(--accent);
+    }
+
+    .header-icon-btn svg {
+      width: 19px;
+      height: 19px;
+    }
+
+    /* Top-right Timer Pill */
+    .timer-badge-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 12px;
+      height: 40px;
+      border-radius: var(--radius-pill);
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-size: 13.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      transition: all 0.2s ease;
+    }
+
+    .timer-badge-btn svg {
+      width: 17px;
+      height: 17px;
+      color: var(--accent-light);
+      flex-shrink: 0;
+    }
+
+    .timer-badge-btn:active {
+      transform: scale(0.96);
+    }
+
+    .timer-badge-btn.running {
+      background: var(--accent-grad);
+      border-color: var(--accent-light);
+      color: #090d16;
+      box-shadow: 0 0 18px rgba(255, 123, 28, 0.5);
+      animation: pulseGlow 1.8s infinite ease-in-out;
+    }
+
+    .timer-badge-btn.running svg {
+      color: #090d16;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 12px rgba(255, 123, 28, 0.45); }
+      50% { box-shadow: 0 0 24px rgba(255, 123, 28, 0.85); }
+    }
+
+    /* Visual Flash Banner when Timer Ends */
+    .timer-flash-banner {
+      position: fixed;
+      top: calc(64px + env(safe-area-inset-top, 0px));
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      z-index: 130;
+      width: calc(100% - 28px);
+      max-width: 480px;
+      background: var(--accent-grad);
+      color: #090d16;
+      border-radius: 14px;
+      padding: 13px 16px;
+      font-weight: 800;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 10px 30px rgba(255, 106, 0, 0.55);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .timer-flash-banner.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+      pointer-events: auto;
+      animation: flashPulse 0.6s ease-in-out 3;
+    }
+
+    @keyframes flashPulse {
+      0%, 100% { filter: brightness(1); }
+      50% { filter: brightness(1.25); }
+    }
+
+    /* ==========================================================================
+       MAIN CONTAINER & CARDS
+       ========================================================================== */
+    .app-main {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 14px 12px calc(32px + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-card);
+      padding: 16px;
+    }
+
+    /* Buttons */
+    .btn-primary {
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 18px;
+      border-radius: var(--radius-input);
+      background: var(--accent-grad);
+      color: #090d16;
+      font-size: 15.5px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      box-shadow: 0 6px 20px rgba(255, 123, 28, 0.32);
+      transition: transform 0.12s ease, filter 0.15s ease;
+      min-height: 46px;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+      filter: brightness(0.95);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 11px 14px;
+      border-radius: var(--radius-input);
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-size: 14px;
+      font-weight: 600;
+      transition: background-color 0.15s ease, transform 0.12s ease;
+      min-height: 44px;
+    }
+
+    .btn-secondary:active {
+      background-color: #162036;
+      transform: scale(0.98);
+    }
+
+    .btn-danger {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 11px 14px;
+      border-radius: var(--radius-input);
+      background-color: var(--danger);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+      min-height: 44px;
+      transition: transform 0.12s ease, filter 0.15s ease;
+    }
+
+    .btn-danger:active {
+      transform: scale(0.98);
+      filter: brightness(0.9);
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.92);
+      color: var(--text-primary);
+      border-color: var(--accent);
+    }
+
+    .icon-btn.danger:active {
+      color: var(--danger);
+      border-color: var(--danger);
+      background-color: var(--danger-bg);
+    }
+
+    .icon-btn svg {
+      width: 17px;
+      height: 17px;
+    }
+
+    /* ==========================================================================
+       HOME VIEW ("Le Tue Schede")
+       ========================================================================== */
+    .hero-title {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 4px;
+    }
+
+    .hero-subtitle {
+      color: var(--text-muted);
+      font-size: 14px;
+      margin-bottom: 16px;
+    }
+
+    .schede-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .scheda-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-card);
+      padding: 16px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.12s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .scheda-card:active {
+      transform: scale(0.99);
+      border-color: rgba(255, 123, 28, 0.5);
+    }
+
+    .scheda-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .scheda-card-title {
+      font-size: 17.5px;
+      font-weight: 800;
+      color: var(--text-primary);
+      line-height: 1.25;
+      word-break: break-word;
+    }
+
+    .scheda-card-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .scheda-card-desc {
+      color: var(--text-muted);
+      font-size: 13.5px;
+      line-height: 1.4;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .scheda-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 2px;
+    }
+
+    .count-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 11px;
+      border-radius: 10px;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: var(--accent-light);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .date-text {
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 32px 16px;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       DETAIL VIEW (Active Scheda)
+       ========================================================================== */
+    .active-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .active-label {
+      color: var(--accent-light);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .active-title {
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1.22;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+      word-break: break-word;
+    }
+
+    .active-desc {
+      color: var(--text-muted);
+      font-size: 13.5px;
+      margin-bottom: 12px;
+      line-height: 1.45;
+    }
+
+    /* Add Exercise Form */
+    .form-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .text-input, .text-area {
+      width: 100%;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-input);
+      padding: 12px 14px;
+      font-size: 15px;
+      color: var(--text-primary);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .text-input::placeholder, .text-area::placeholder {
+      color: #64748b;
+    }
+
+    .text-input:focus, .text-area:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(255, 123, 28, 0.2);
+    }
+
+    .two-col-inputs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .input-group label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+      padding-left: 2px;
+    }
+
+    /* ==========================================================================
+       EXERCISES TABLE CARD & REORDER MODE
+       ========================================================================== */
+    .table-card {
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .table-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border-subtle);
+      background-color: rgba(12, 18, 32, 0.55);
+    }
+
+    .table-top-title {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .reorder-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 13px;
+      height: 36px;
+      border-radius: var(--radius-pill);
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-input);
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 700;
+      transition: all 0.15s ease;
+    }
+
+    .reorder-toggle-btn:active {
+      transform: scale(0.96);
+    }
+
+    .reorder-toggle-btn.active {
+      background: var(--accent-grad);
+      border-color: var(--accent-light);
+      color: #090d16;
+      box-shadow: 0 4px 14px rgba(255, 123, 28, 0.35);
+    }
+
+    .reorder-info-bar {
+      background-color: rgba(255, 123, 28, 0.12);
+      border-bottom: 1px solid rgba(255, 123, 28, 0.28);
+      color: var(--accent-light);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 9px 14px;
+      text-align: center;
+    }
+
+    .table-header {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) 78px 84px 28px;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 10px;
+      border-bottom: 1px solid var(--border-subtle);
+      background-color: rgba(12, 18, 32, 0.35);
+    }
+
+    .th-cell {
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .th-center {
+      text-align: center;
+    }
+
+    /* Normal Mode Row */
+    .exercise-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) 78px 84px 28px;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 10px;
+      border-bottom: 1px solid rgba(30, 41, 59, 0.75);
+      background-color: var(--bg-card);
+      transition: background-color 0.18s ease;
+    }
+
+    .exercise-row:last-child {
+      border-bottom: none;
+    }
+
+    .ex-name-wrap {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      cursor: pointer;
+      padding: 4px 2px;
+      border-radius: 8px;
+    }
+
+    .ex-name-wrap:active {
+      background-color: rgba(255, 255, 255, 0.05);
+    }
+
+    .ex-index {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: var(--accent-light);
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .ex-name-text {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.25;
+      word-break: break-word;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      min-width: 0;
+    }
+
+    .ex-edit-hint {
+      width: 12px;
+      height: 12px;
+      color: #64748b;
+      flex-shrink: 0;
+    }
+
+    /* Inline Pill Inputs */
+    .pill-input-reps {
+      width: 100%;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 11px;
+      padding: 8px 4px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+      height: 36px;
+      transition: border-color 0.15s ease;
+    }
+
+    .pill-input-reps:focus {
+      border-color: var(--accent);
+    }
+
+    .pill-weight-wrap {
+      display: flex;
+      align-items: center;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 11px;
+      padding: 0 6px 0 4px;
+      height: 36px;
+      transition: border-color 0.15s ease;
+    }
+
+    .pill-weight-wrap:focus-within {
+      border-color: var(--accent);
+    }
+
+    .pill-input-weight {
+      width: 100%;
+      min-width: 0;
+      background: transparent;
+      border: none;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--accent-light);
+      padding: 4px 1px;
+    }
+
+    .pill-kg-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: #64748b;
+      flex-shrink: 0;
+      margin-left: 1px;
+      pointer-events: none;
+    }
+
+    .ex-del-btn {
+      width: 28px;
+      height: 36px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #64748b;
+      border-radius: 8px;
+      font-size: 20px;
+      line-height: 1;
+      transition: color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .ex-del-btn:active {
+      color: var(--danger);
+      background-color: var(--danger-bg);
+    }
+
+    /* Reorder Mode Row */
+    .reorder-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-bottom: 1px solid rgba(30, 41, 59, 0.8);
+      background-color: var(--bg-card);
+      position: relative;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .reorder-row:last-child {
+      border-bottom: none;
+    }
+
+    .reorder-row.flash-moved {
+      background-color: rgba(255, 123, 28, 0.16);
+    }
+
+    .reorder-row.is-dragging {
+      opacity: 0.35;
+      background-color: rgba(255, 123, 28, 0.08);
+    }
+
+    .reorder-row.drop-before {
+      box-shadow: inset 0 3px 0 0 var(--accent);
+    }
+
+    .reorder-row.drop-after {
+      box-shadow: inset 0 -3px 0 0 var(--accent);
+    }
+
+    .drag-handle {
+      width: 40px;
+      height: 44px;
+      border-radius: 10px;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      touch-action: none;
+      cursor: grab;
+      font-size: 18px;
+      letter-spacing: -2px;
+    }
+
+    .drag-handle:active {
+      cursor: grabbing;
+      border-color: var(--accent);
+      color: var(--accent-light);
+    }
+
+    .reorder-info {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .reorder-name {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.25;
+      word-break: break-word;
+    }
+
+    .reorder-arrows {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .arrow-move-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-input);
+      color: var(--text-primary);
+      font-size: 18px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.12s ease;
+    }
+
+    .arrow-move-btn:active:not(:disabled) {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: #090d16;
+      transform: scale(0.94);
+    }
+
+    .arrow-move-btn:disabled {
+      opacity: 0.28;
+      cursor: not-allowed;
+    }
+
+    /* Floating Ghost Clone during Touch Drag */
+    .drag-ghost {
+      position: fixed;
+      z-index: 200;
+      pointer-events: none;
+      background-color: #172033;
+      border: 2px solid var(--accent);
+      border-radius: 14px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.7), 0 0 18px rgba(255, 123, 28, 0.35);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      opacity: 0.96;
+      transform: scale(1.02);
+    }
+
+    /* ==========================================================================
+       CUSTOM MODALS (APK WebView Safe - No alert/confirm/prompt)
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background-color: rgba(4, 8, 16, 0.8);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      opacity: 0;
+      transition: opacity 0.18s ease;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      opacity: 1;
+    }
+
+    .modal-dialog {
+      width: 100%;
+      max-width: 420px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-input);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+      transform: translateY(10px) scale(0.98);
+      transition: transform 0.18s ease;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.open .modal-dialog {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .modal-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-close:active {
+      color: var(--text-primary);
+      border-color: var(--accent);
+    }
+
+    .modal-body {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal-footer {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    /* ==========================================================================
+       TIMER & CRONOMETRO MODAL
+       ========================================================================== */
+    .timer-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 4px;
+      margin-bottom: 14px;
+    }
+
+    .timer-tab {
+      padding: 9px 10px;
+      border-radius: 9px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      transition: all 0.15s ease;
+    }
+
+    .timer-tab.active {
+      background-color: var(--bg-card);
+      color: var(--accent-light);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    }
+
+    .timer-display-box {
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 18px 14px 14px;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    .timer-digits {
+      font-size: 52px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.02em;
+      color: var(--text-primary);
+      line-height: 1.05;
+      margin-bottom: 12px;
+    }
+
+    .timer-digits.accent {
+      color: var(--accent-light);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      background-color: #1e293b;
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 100%;
+      background: var(--accent-grad);
+      border-radius: var(--radius-pill);
+      transition: width 0.25s linear;
+    }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .chip-btn {
+      padding: 10px 6px;
+      border-radius: 10px;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-size: 13.5px;
+      font-weight: 700;
+      transition: all 0.15s ease;
+      min-height: 40px;
+    }
+
+    .chip-btn:active, .chip-btn.selected {
+      border-color: var(--accent);
+      color: var(--accent-light);
+      background-color: rgba(255, 123, 28, 0.14);
+    }
+
+    .adjust-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.4fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .custom-time-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 0 6px;
+    }
+
+    .custom-time-input {
+      width: 34px;
+      background: transparent;
+      border: none;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+      padding: 8px 0;
+    }
+
+    .timer-controls {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 10px;
+    }
+
+    .stopwatch-controls {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr 0.9fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .laps-list {
+      max-height: 150px;
+      overflow-y: auto;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 6px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .lap-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13.5px;
+      font-variant-numeric: tabular-nums;
+      padding: 4px 2px;
+      border-bottom: 1px solid rgba(30, 41, 59, 0.6);
+    }
+
+    .lap-item:last-child {
+      border-bottom: none;
+    }
+
+    /* ==========================================================================
+       BACKUP MODAL
+       ========================================================================== */
+    .backup-section {
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .backup-section-title {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent-light);
+    }
+
+    .text-area {
+      min-height: 88px;
+      font-size: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      resize: vertical;
+    }
+
+    /* ==========================================================================
+       TOAST NOTIFICATION
+       ========================================================================== */
+    .toast-container {
+      position: fixed;
+      left: 50%;
+      bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+      transform: translateX(-50%) translateY(90px);
+      z-index: 120;
+      width: calc(100% - 28px);
+      max-width: 480px;
+      background-color: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 14px;
+      padding: 12px 14px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.25s ease;
+    }
+
+    .toast-container.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .toast-msg {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ===== Restyling ===== */
+    .app-main { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
+    .btn-secondary:focus-visible, button:focus-visible { outline: 2px solid var(--accent-light); outline-offset: 2px; }
+    .scheda-card { border-left: 4px solid var(--c, var(--accent)); }
+    .scheda-card-title { font-size: 21px; }
+    .scheda-sub { color: var(--c, var(--accent-light)); font-size: 14px; font-weight: 700; }
+    #detailView .card:first-child { border-left: 4px solid var(--c, var(--accent)); }
+    .active-label { color: var(--c, var(--accent-light)); }
+    .count-pill { color: var(--text-primary); }
+    .table-card { background: none; border: none; overflow: visible; }
+    .table-top-bar { background: none; border: none; padding: 0 2px 10px; }
+    .reorder-info-bar { border-radius: 12px; margin-bottom: 10px; }
+    #exercisesTableBody { display: flex; flex-direction: column; gap: 10px; }
+    .ex-card, .reorder-row { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 16px; }
+    .reorder-row:last-child { border-bottom: 1px solid var(--border-subtle); }
+    .ex-card { padding: 14px; display: flex; flex-direction: column; gap: 12px; transition: opacity .2s, border-color .2s; }
+    .ex-card.done { border-color: #22c55e; }
+    .ex-head { display: flex; align-items: center; gap: 10px; }
+    .ex-title { flex: 1; min-width: 0; font-size: 17px; font-weight: 800; overflow-wrap: anywhere; }
+    .ex-index { color: var(--c, var(--accent-light)); }
+    .ex-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .field { display: block; background: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 6px 10px; }
+    .field:focus-within { border-color: var(--accent); }
+    .field span { display: block; font-size: 12px; color: var(--text-muted); font-weight: 700; }
+    .field input { width: 100%; min-width: 0; background: none; border: none; font-size: 20px; font-weight: 800; }
+    .prev { font-size: 13px; color: var(--text-muted); }
+    .sets { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .set-btn { width: 46px; height: 46px; border-radius: 50%; border: 2px solid var(--border-input); font-weight: 800; font-size: 16px; display: inline-flex; align-items: center; justify-content: center; }
+    .set-btn.on { background: #22c55e; border-color: #22c55e; color: #052e16; animation: pop .25s ease; }
+    @keyframes pop { 50% { transform: scale(1.18); } }
+    .rest-label { margin-left: auto; font-size: 13px; color: var(--text-muted); }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+    .fab { position: fixed; right: max(16px, calc(50% - 248px)); bottom: calc(20px + env(safe-area-inset-bottom, 0px)); z-index: 45; height: 56px; padding: 0 22px; border-radius: 99px; background: var(--accent-grad); color: #090d16; font-weight: 800; font-size: 16px; display: flex; align-items: center; gap: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.5); }
+    .rest-bar { position: fixed; left: 12px; right: 12px; max-width: 496px; margin: 0 auto; bottom: calc(86px + env(safe-area-inset-bottom, 0px)); z-index: 46; background: #172033; border: 1px solid var(--accent); border-radius: 16px; padding: 10px 14px; display: flex; align-items: center; gap: 10px; }
+    .rest-bar strong { font-size: 28px; font-variant-numeric: tabular-nums; flex: 1; }
+    .timer-display-box { background: none; border: none; padding: 0; }
+    .ring { position: relative; width: 210px; height: 210px; margin: 0 auto; }
+    .ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+    .ring circle { fill: none; stroke-width: 9; }
+    .ring .timer-digits { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; margin: 0; }
+    .toast-container button { color: var(--accent-light); font-weight: 800; padding: 6px 10px; }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       STICKY TOP HEADER
+       ======================================================================== -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="header-left">
+        <button type="button" class="header-back-btn hidden" id="headerBackBtn" aria-label="Torna alle schede">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="19" y1="12" x2="5" y2="12"/>
+            <polyline points="12 19 5 12 12 5"/>
+          </svg>
+        </button>
+
+        <button type="button" class="brand-btn" id="brandHomeBtn" aria-label="MyGym Home">
+          <!-- Custom Inline SVG Logo -->
+          <svg class="brand-logo" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="64" height="64" rx="15" fill="#090d16"/>
+            <rect x="1.5" y="1.5" width="61" height="61" rx="13.5" stroke="#ff7b1c" stroke-opacity="0.4" stroke-width="2"/>
+            <path d="M15 14C15 11.7909 16.7909 10 19 10H37L45 18V46C45 48.2091 43.2091 50 41 50H19C16.7909 50 15 48.2091 15 46V14Z" stroke="#ff7b1c" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M37 10V18H45" fill="#ff7b1c"/>
+            <rect x="20" y="19" width="5" height="5" rx="1" stroke="#ff7b1c" stroke-width="2"/>
+            <line x1="28" y1="21.5" x2="37" y2="21.5" stroke="#ff7b1c" stroke-width="2.5" stroke-linecap="round"/>
+            <rect x="20" y="28" width="5" height="5" rx="1" stroke="#ff7b1c" stroke-width="2"/>
+            <line x1="28" y1="30.5" x2="39" y2="30.5" stroke="#ff7b1c" stroke-width="2.5" stroke-linecap="round"/>
+            <rect x="20" y="37" width="5" height="5" rx="1" stroke="#ff7b1c" stroke-width="2"/>
+            <path d="M37 35L40.5 38.5L48.5 30" stroke="#ff7b1c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <rect x="26" y="42" width="4" height="10" rx="2" fill="#ff7b1c"/>
+            <rect x="30" y="39" width="5" height="16" rx="2.5" fill="#f8fafc"/>
+            <rect x="35" y="45" width="12" height="4" fill="#f8fafc"/>
+            <rect x="47" y="39" width="5" height="16" rx="2.5" fill="#f8fafc"/>
+            <rect x="52" y="42" width="4" height="10" rx="2" fill="#ff7b1c"/>
+          </svg>
+          <span class="brand-title">
+            <span class="white">My</span><span class="orange">Gym</span>
+          </span>
+        </button>
+      </div>
+
+      <div class="header-right">
+        <!-- Backup / Settings Button -->
+        <button type="button" class="header-icon-btn" id="openBackupBtn" aria-label="Backup e Impostazioni">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+            <polyline points="17 21 17 13 7 13 7 21"/>
+            <polyline points="7 3 7 8 15 8"/>
+          </svg>
+        </button>
+
+        <!-- Always-visible Timer / Cronometro Pill -->
+        <button type="button" class="timer-badge-btn" id="openTimerBtn" aria-label="Apri Timer e Cronometro">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="13" r="8"/>
+            <path d="M12 9v4l2.5 1.5"/>
+            <path d="M9 2h6"/>
+            <path d="M12 2v3"/>
+          </svg>
+          <span id="headerTimerText">Timer</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Visual Flash Banner on Timer Completion -->
+  <div class="timer-flash-banner" id="timerFlashBanner">
+    <span>Recupero terminato!</span>
+    <button type="button" id="closeFlashBanner" style="font-weight:800; padding:4px 8px; border-radius:8px; background:rgba(9,13,22,0.18);">OK</button>
+  </div>
+
+  <!-- ========================================================================
+       MAIN CONTENT
+       ======================================================================== -->
+  <main class="app-main">
+
+    <!-- VIEW 1: HOME ("Le Tue Schede") -->
+    <section id="homeView">
+      <div class="card" style="margin-bottom: 14px;">
+        <h1 class="hero-title">Le Tue Schede</h1>
+        <p class="hero-subtitle">Gestisci i tuoi allenamenti in totale autonomia offline</p>
+        <button type="button" class="btn-primary" id="btnNewScheda">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">
+            <line x1="12" y1="5" x2="12" y2="19"/>
+            <line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+          Nuova Scheda
+        </button>
+      </div>
+
+      <div id="schedeList" class="schede-list"></div>
+    </section>
+
+    <!-- VIEW 2: SCHEDA DETAIL -->
+    <section id="detailView" class="hidden" style="display: flex; flex-direction: column; gap: 14px;">
+      <!-- Active Plan Header Card -->
+      <div class="card">
+        <div class="active-label-row">
+          <span class="active-label">SCHEDA ATTIVA</span>
+          <button type="button" class="icon-btn" id="btnEditActiveScheda" aria-label="Modifica nome e descrizione scheda">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+            </svg>
+          </button>
+        </div>
+        <h2 class="active-title" id="activeSchedaTitle"></h2>
+        <p class="active-desc" id="activeSchedaDesc"></p>
+        <div class="scheda-meta">
+          <span class="count-pill" id="activeSchedaCount">0 esercizi</span>
+          <span class="date-text" id="activeSchedaDate"></span>
+        </div>
+      </div>
+
+      <!-- Exercises Table Card -->
+      <div class="card table-card">
+        <div class="table-top-bar">
+          <span class="table-top-title">ELENCO ESERCIZI</span>
+          <button type="button" class="reorder-toggle-btn" id="btnToggleReorder">Riordina</button>
+        </div>
+
+        <div class="reorder-info-bar hidden" id="reorderInfoBar">
+          Trascina la maniglia o usa le frecce
+        </div>
+
+        <div id="exercisesTableBody"></div>
+      </div>
+      <button type="button" class="btn-secondary" id="btnResetSets">Azzera serie completate</button>
+      <button type="button" class="fab" id="fabAdd">+ Esercizio</button>
+    </section>
+  </main>
+
+  <!-- ========================================================================
+       MODAL: CREATE / EDIT SCHEDA
+       ======================================================================== -->
+  <div class="modal-backdrop" id="schedaModal" role="dialog" aria-modal="true">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title" id="schedaModalTitle">Nuova Scheda</h3>
+        <button type="button" class="modal-close" data-close-modal="schedaModal" aria-label="Chiudi">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <form id="schedaForm" autocomplete="off">
+        <div class="modal-body">
+          <div class="input-group">
+            <label for="schedaNameInput">Nome Scheda</label>
+            <input type="text" id="schedaNameInput" class="text-input" placeholder="es. Scheda A - Petto e Tricipiti" required>
+          </div>
+          <div class="input-group">
+            <label for="schedaDescInput">Descrizione (opzionale)</label>
+            <input type="text" id="schedaDescInput" class="text-input" placeholder="es. Focus spinta orizzontale e verticale">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" data-close-modal="schedaModal">Annulla</button>
+          <button type="submit" class="btn-primary" style="min-height: 44px; padding: 10px;">Salva</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="addModal" role="dialog" aria-modal="true">
+    <div class="modal-dialog">
+      <div class="modal-header"><h3 class="modal-title">Nuovo esercizio</h3>
+        <button type="button" class="modal-close" data-close-modal="addModal" aria-label="Chiudi">&times;</button></div>
+      <form id="addExerciseForm" class="form-stack" autocomplete="off">
+          <input
+            type="text"
+            id="newExName"
+            class="text-input"
+            placeholder="Nome esercizio (es. Panca Piana, Squat, Leg Press)"
+            required
+          >
+          <div class="two-col-inputs">
+            <div class="input-group">
+              <label for="newExReps">SERIE × RIP</label>
+              <input type="text" id="newExReps" class="text-input" value="3 × 10" placeholder="3 × 10">
+            </div>
+            <div class="input-group">
+              <label for="newExWeight">CARICO (KG)</label>
+              <input type="text" id="newExWeight" class="text-input" value="0" placeholder="0">
+            </div>
+          </div>
+          <button type="submit" class="btn-primary">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">
+              <line x1="12" y1="5" x2="12" y2="19"/>
+              <line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+            Aggiungi Esercizio
+          </button>
+        </form>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL: RENAME EXERCISE
+       ======================================================================== -->
+  <div class="modal-backdrop" id="exerciseModal" role="dialog" aria-modal="true">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title">Modifica esercizio</h3>
+        <button type="button" class="modal-close" data-close-modal="exerciseModal" aria-label="Chiudi">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <form id="exerciseRenameForm" autocomplete="off">
+        <div class="modal-body">
+          <div class="input-group">
+            <label for="exerciseRenameInput">Nome Esercizio</label>
+            <input type="text" id="exerciseRenameInput" class="text-input" required>
+          </div>
+          <div class="input-group">
+            <label for="exerciseRestInput">Recupero (secondi)</label>
+            <input type="number" id="exerciseRestInput" class="text-input" min="5" max="5999" inputmode="numeric">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" data-close-modal="exerciseModal">Annulla</button>
+          <button type="submit" class="btn-primary" style="min-height: 44px; padding: 10px;">Salva</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL: CONFIRM DELETE / RESET
+       ======================================================================== -->
+  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title" id="confirmModalTitle">Conferma</h3>
+        <button type="button" class="modal-close" data-close-modal="confirmModal" aria-label="Chiudi">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <p id="confirmModalText" style="color: var(--text-muted); font-size: 14.5px; line-height: 1.5;"></p>
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" data-close-modal="confirmModal">Annulla</button>
+        <button type="button" class="btn-danger" id="confirmModalActionBtn">Conferma</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL: BACKUP, IMPORT & SETTINGS
+       ======================================================================== -->
+  <div class="modal-backdrop" id="backupModal" role="dialog" aria-modal="true">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title">Backup e Dati Offline</h3>
+        <button type="button" class="modal-close" data-close-modal="backupModal" aria-label="Chiudi">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <!-- File Export / Import -->
+        <div class="backup-section">
+          <span class="backup-section-title">File JSON</span>
+          <div class="two-col-inputs">
+            <button type="button" class="btn-secondary" id="btnExportFile">Esporta File</button>
+            <button type="button" class="btn-secondary" id="btnImportFile">Importa File</button>
+          </div>
+          <input type="file" id="importFileInput" accept=".json,application/json" class="hidden">
+        </div>
+
+        <!-- Copy / Paste Text -->
+        <div class="backup-section">
+          <span class="backup-section-title">Copia / Incolla JSON</span>
+          <textarea id="jsonTextArea" class="text-area" placeholder="Incolla qui il testo JSON di backup..."></textarea>
+          <div class="two-col-inputs">
+            <button type="button" class="btn-secondary" id="btnCopyJson">Copia Dati</button>
+            <button type="button" class="btn-primary" id="btnApplyJsonText" style="min-height:44px; padding:10px; font-size:14px;">Importa Testo</button>
+          </div>
+        </div>
+
+        <!-- Reset Defaults -->
+        <div class="backup-section">
+          <span class="backup-section-title">Ripristino</span>
+          <button type="button" class="btn-danger" id="btnResetDefaults" style="width:100%;">Ripristina Schede Predefinite</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL: TIMER RECUPERO & CRONOMETRO
+       ======================================================================== -->
+  <div class="modal-backdrop" id="timerModal" role="dialog" aria-modal="true">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title">Timer & Cronometro</h3>
+        <button type="button" class="modal-close" data-close-modal="timerModal" aria-label="Chiudi">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="timer-tabs">
+        <button type="button" class="timer-tab active" id="tabCountdown">Timer Recupero</button>
+        <button type="button" class="timer-tab" id="tabStopwatch">Cronometro</button>
+      </div>
+
+      <div class="timer-display-box">
+        <div class="ring">
+          <svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="92" stroke="#1e293b"/><circle id="timerProgressRing" cx="100" cy="100" r="92" stroke="#ff7b1c" stroke-linecap="round" stroke-dasharray="578.05"/></svg>
+          <div class="timer-digits" id="timerMainDigits">01:30</div>
+        </div>
+      </div>
+
+      <!-- Countdown Panel -->
+      <div id="countdownPanel">
+        <div class="preset-grid">
+          <button type="button" class="chip-btn" data-preset="30">30s</button>
+          <button type="button" class="chip-btn" data-preset="45">45s</button>
+          <button type="button" class="chip-btn" data-preset="60">60s</button>
+          <button type="button" class="chip-btn selected" data-preset="90">90s</button>
+          <button type="button" class="chip-btn" data-preset="120">2m</button>
+          <button type="button" class="chip-btn" data-preset="180">3m</button>
+        </div>
+
+        <div class="adjust-row">
+          <button type="button" class="chip-btn" id="btnMinus15">-15s</button>
+          <button type="button" class="chip-btn" id="btnPlus15">+15s</button>
+          <div class="custom-time-wrap" title="Minuti : Secondi">
+            <input type="number" id="customMin" class="custom-time-input" min="0" max="99" value="1" aria-label="Minuti">
+            <span style="color: var(--text-muted); font-weight: 800;">:</span>
+            <input type="number" id="customSec" class="custom-time-input" min="0" max="59" value="30" aria-label="Secondi">
+          </div>
+        </div>
+
+        <div class="timer-controls">
+          <button type="button" class="btn-primary" id="btnCountdownToggle" style="min-height: 46px; padding: 11px;">Avvia</button>
+          <button type="button" class="btn-secondary" id="btnCountdownReset" style="min-height: 46px;">Reset</button>
+        </div>
+      </div>
+
+      <!-- Stopwatch Panel -->
+      <div id="stopwatchPanel" class="hidden">
+        <div class="stopwatch-controls">
+          <button type="button" class="btn-primary" id="btnStopwatchToggle" style="min-height: 46px; padding: 10px; font-size: 14.5px;">Avvia</button>
+          <button type="button" class="btn-secondary" id="btnStopwatchLap" style="min-height: 46px;">Giro</button>
+          <button type="button" class="btn-secondary" id="btnStopwatchReset" style="min-height: 46px;">Reset</button>
+        </div>
+        <div class="laps-list hidden" id="lapsList"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="rest-bar hidden" id="restBar">
+    <span>Recupero</span><strong id="restBarTime">00:00</strong>
+    <button type="button" class="btn-secondary" id="restPlus">+15s</button>
+    <button type="button" class="btn-secondary" id="restSkip">Salta</button>
+  </div>
+
+  <!-- ========================================================================
+       TOAST NOTIFICATION
+       ======================================================================== -->
+  <div class="toast-container" id="toastBox" role="status" aria-live="polite">
+    <span class="toast-msg" id="toastMsg"></span>
+    <button type="button" class="hidden" id="toastUndo">Annulla</button>
+  </div>
+
+  <!-- ========================================================================
+       APPLICATION JAVASCRIPT (100% Vanilla, Offline-Ready)
+       ======================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'mygym_data_v2';
+
+      /* ----------------------------------------------------------------------
+         PRELOADED DEFAULT WORKOUT PLANS (EXACT DATA)
+         ---------------------------------------------------------------------- */
+      function getDefaultData() {
+        return {
+          schede: [
+            {
+              id: 'scheda_a_v2',
+              name: 'Scheda A - Petto, Spalle & Tricipiti (Push)',
+              desc: 'Focus su spinta orizzontale e verticale con ipertrofia per tricipiti.',
+              createdAt: '05/11/2026',
+              exercises: [
+                { id: 'ex_a1', name: 'Panca Piana', reps: '3 × 8', weight: '20' },
+                { id: 'ex_a2', name: 'Alzate Laterali', reps: '3 × 12', weight: '7' },
+                { id: 'ex_a3', name: 'Pushdown', reps: '3 × 10', weight: '23' },
+                { id: 'ex_a4', name: 'Crunch', reps: '3 × 20"', weight: '0' },
+                { id: 'ex_a5', name: 'Chest Press', reps: '4 × 12', weight: '45' },
+                { id: 'ex_a6', name: 'Chest Fly', reps: '3 × 10', weight: '36' },
+                { id: 'ex_a7', name: 'Spalle Manubri', reps: '3 × 10', weight: '10-10' }
+              ]
+            },
+            {
+              id: 'scheda_b_v2',
+              name: 'Scheda B - Gambe e Addome',
+              desc: 'Focus su arti inferiori e stabilizzazione addominale.',
+              createdAt: '05/11/2026',
+              exercises: [
+                { id: 'ex_b1', name: 'Leg Press', reps: '3 × 10', weight: '50/60' },
+                { id: 'ex_b2', name: 'Leg Extension', reps: '4 × 10', weight: '25' },
+                { id: 'ex_b3', name: 'Leg Curl', reps: '4 × 10', weight: '32' },
+                { id: 'ex_b4', name: 'Calf Machine', reps: '3 × 20', weight: '25/30' },
+                { id: 'ex_b5', name: 'Leg Raises', reps: '3 × 15', weight: '0' },
+                { id: 'ex_b6', name: 'Plank', reps: '3 × 20"', weight: '0' }
+              ]
+            },
+            {
+              id: 'scheda_c_v2',
+              name: 'Scheda C - Dorso, Spalle Post., Bicipiti, Addome',
+              desc: 'Focus su tirata verticale, orizzontale, bicipiti e core.',
+              createdAt: '05/11/2026',
+              exercises: [
+                { id: 'ex_c1', name: 'Lat Machine', reps: '3 × 10', weight: '30/35' },
+                { id: 'ex_c2', name: 'Pulley basso', reps: '3 × 10', weight: '32' },
+                { id: 'ex_c3', name: 'Rear Delt', reps: '3 × 15', weight: '32' },
+                { id: 'ex_c4', name: 'Curl panca', reps: '3 × 10', weight: '8/10' },
+                { id: 'ex_c5', name: 'Plank Addome', reps: '3 × 20 sec', weight: 'Corpo' },
+                { id: 'ex_c6', name: 'Crunch inversi', reps: '3 × 12', weight: '0' },
+                { id: 'ex_c7', name: 'Panca inclinata', reps: '3 × 10', weight: '20/25' },
+                { id: 'ex_c8', name: 'Hammer Curl', reps: '3 × 10', weight: '8/10' }
+              ]
+            }
+          ]
+        };
+      }
+
+      /* ----------------------------------------------------------------------
+         STATE & STORAGE
+         ---------------------------------------------------------------------- */
+      let appData = loadData();
+      let activeSchedaId = null;
+      let isReorderMode = false;
+      let editingSchedaId = null;
+      let renamingExerciseId = null;
+      let pendingConfirmAction = null;
+      let toastTimer = null;
+
+      // Ripulisce dati salvati o importati: scarta ciò che non è valido
+      function normalize(data) {
+        if (!data || !Array.isArray(data.schede)) return null;
+        const str = function (v, d) { return (typeof v === 'string' || typeof v === 'number') ? String(v) : d; };
+        const isObj = function (v) { return v && typeof v === 'object'; };
+        for (const sc of data.schede) {
+          if (!isObj(sc) || !Array.isArray(sc.exercises) || !sc.exercises.every(isObj)) return null;
+        }
+        return { schede: data.schede.map(function (sc) {
+          return {
+            id: str(sc.id, '') || generateId('scheda'),
+            name: str(sc.name, 'Scheda'), desc: str(sc.desc, ''), createdAt: str(sc.createdAt, ''),
+            exercises: sc.exercises.map(function (e) {
+              const out = { id: str(e.id, '') || generateId('ex'), name: str(e.name, 'Esercizio'), reps: str(e.reps, '3 × 10'), weight: str(e.weight, '0') };
+              if (Number(e.rest) > 0) out.rest = Number(e.rest);
+              if (typeof e.prev === 'string') out.prev = e.prev;
+              return out;
+            })
+          };
+        }) };
+      }
+
+      function loadData() {
+        let raw = null;
+        try {
+          raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const ok = normalize(JSON.parse(raw));
+            if (ok) return ok;
+          }
+        } catch (err) {
+          console.error('Errore lettura localStorage:', err);
+        }
+        // Dati illeggibili: conservane una copia prima di sovrascriverli
+        if (raw) {
+          try { localStorage.setItem(STORAGE_KEY + '_corrotto_' + Date.now(), raw); } catch (e) {}
+          setTimeout(function () { showToast('Dati illeggibili: copia conservata, caricate le predefinite'); }, 300);
+        }
+        return getDefaultData();
+      }
+
+      function saveData() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+        } catch (err) {
+          console.error('Errore salvataggio localStorage:', err);
+          showToast('Errore nel salvataggio locale');
+        }
+      }
+
+      function generateId(prefix) {
+        return prefix + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+      }
+
+      function getTodayFormatted() {
+        const d = new Date();
+        return String(d.getDate()).padStart(2, '0') + '/' +
+               String(d.getMonth() + 1).padStart(2, '0') + '/' +
+               d.getFullYear();
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      /* ----------------------------------------------------------------------
+         DOM REFERENCES
+         ---------------------------------------------------------------------- */
+      const headerBackBtn = document.getElementById('headerBackBtn');
+      const homeView = document.getElementById('homeView');
+      const detailView = document.getElementById('detailView');
+      const schedeList = document.getElementById('schedeList');
+
+      const activeSchedaTitle = document.getElementById('activeSchedaTitle');
+      const activeSchedaDesc = document.getElementById('activeSchedaDesc');
+      const activeSchedaCount = document.getElementById('activeSchedaCount');
+      const activeSchedaDate = document.getElementById('activeSchedaDate');
+      const btnToggleReorder = document.getElementById('btnToggleReorder');
+      const reorderInfoBar = document.getElementById('reorderInfoBar');
+      const exercisesTableBody = document.getElementById('exercisesTableBody');
+
+      const schedaModal = document.getElementById('schedaModal');
+      const schedaModalTitle = document.getElementById('schedaModalTitle');
+      const schedaForm = document.getElementById('schedaForm');
+      const schedaNameInput = document.getElementById('schedaNameInput');
+      const schedaDescInput = document.getElementById('schedaDescInput');
+
+      const exerciseModal = document.getElementById('exerciseModal');
+      const exerciseRenameForm = document.getElementById('exerciseRenameForm');
+      const exerciseRenameInput = document.getElementById('exerciseRenameInput');
+
+      const confirmModal = document.getElementById('confirmModal');
+      const confirmModalTitle = document.getElementById('confirmModalTitle');
+      const confirmModalText = document.getElementById('confirmModalText');
+      const confirmModalActionBtn = document.getElementById('confirmModalActionBtn');
+
+      const backupModal = document.getElementById('backupModal');
+      const jsonTextArea = document.getElementById('jsonTextArea');
+      const importFileInput = document.getElementById('importFileInput');
+
+      const toastBox = document.getElementById('toastBox');
+      const toastMsg = document.getElementById('toastMsg');
+
+      /* ----------------------------------------------------------------------
+         MODALS & TOAST
+         ---------------------------------------------------------------------- */
+      // Una sola voce di cronologia finché c'è un popup o una scheda aperta
+      let guard = false;
+      function needsGuard() { return !!document.querySelector('.modal-backdrop.open') || activeSchedaId !== null; }
+      function syncHistory() {
+        if (needsGuard() && !guard) { try { history.pushState({ mygym: 1 }, ''); guard = true; } catch (e) {} }
+      }
+      window.addEventListener('popstate', function () {
+        guard = false;
+        const open = document.querySelectorAll('.modal-backdrop.open');
+        if (open.length) {
+          const top = confirmModal.classList.contains('open') ? confirmModal : open[open.length - 1];
+          top.classList.remove('open');
+        } else if (activeSchedaId !== null) {
+          showHome();
+        }
+        syncHistory();
+      });
+
+      function openModal(el) {
+        el.classList.add('open');
+        syncHistory();
+      }
+
+      function closeModal(el) {
+        el.classList.remove('open');
+      }
+
+      document.querySelectorAll('[data-close-modal]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const modalEl = document.getElementById(btn.getAttribute('data-close-modal'));
+          if (modalEl) closeModal(modalEl);
+        });
+      });
+
+      document.querySelectorAll('.modal-backdrop').forEach(function (backdrop) {
+        backdrop.addEventListener('click', function (e) {
+          if (e.target === backdrop) closeModal(backdrop);
+        });
+      });
+
+      function showToast(message, onUndo) {
+        clearTimeout(toastTimer);
+        const undo = document.getElementById('toastUndo');
+        undo.classList.toggle('hidden', !onUndo);
+        undo.onclick = onUndo ? function () { toastBox.classList.remove('show'); onUndo(); } : null;
+        toastMsg.textContent = message;
+        toastBox.classList.add('show');
+        toastTimer = setTimeout(function () {
+          toastBox.classList.remove('show');
+        }, onUndo ? 6000 : 3000);
+      }
+
+      function openConfirm(title, text, actionLabel, onConfirm) {
+        confirmModalTitle.textContent = title;
+        confirmModalText.textContent = text;
+        confirmModalActionBtn.textContent = actionLabel || 'Elimina';
+        pendingConfirmAction = onConfirm;
+        openModal(confirmModal);
+      }
+
+      confirmModalActionBtn.addEventListener('click', function () {
+        if (typeof pendingConfirmAction === 'function') {
+          pendingConfirmAction();
+        }
+        pendingConfirmAction = null;
+        closeModal(confirmModal);
+      });
+
+      /* ----------------------------------------------------------------------
+         NAVIGATION & RENDERING
+         ---------------------------------------------------------------------- */
+      function showHome() {
+        activeSchedaId = null;
+        isReorderMode = false;
+        keepAwake();
+        headerBackBtn.classList.add('hidden');
+        homeView.classList.remove('hidden');
+        detailView.classList.add('hidden');
+        renderHome();
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      }
+
+      function openScheda(id) {
+        const found = appData.schede.find(function (s) { return s.id === id; });
+        if (!found) {
+          showHome();
+          return;
+        }
+        activeSchedaId = id;
+        isReorderMode = false;
+        syncHistory();
+        keepAwake();
+        headerBackBtn.classList.remove('hidden');
+        homeView.classList.add('hidden');
+        detailView.classList.remove('hidden');
+        renderDetail();
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      }
+
+      function getActiveScheda() {
+        return appData.schede.find(function (s) { return s.id === activeSchedaId; }) || null;
+      }
+
+      const COLORS = ['#ff8a2b', '#38bdf8', '#a78bfa', '#34d399', '#f472b6', '#facc15'];
+      function colorOf(sc) {
+        const m = /scheda\s+([a-z])\b/i.exec(sc.name);
+        const n = m ? m[1].toLowerCase().charCodeAt(0) - 97
+                    : Array.from(sc.id).reduce(function (a, c) { return a + c.charCodeAt(0); }, 0);
+        return COLORS[n % COLORS.length];
+      }
+      function splitName(name) {
+        const i = name.indexOf(' - ');
+        return i > 0 ? [name.slice(0, i), name.slice(i + 3)] : [name, ''];
+      }
+
+      // Serie spuntate: valgono per la giornata
+      const DONE_KEY = 'mygym_done_v1';
+      let done = { day: getTodayFormatted(), sets: {} };
+      try {
+        const d = JSON.parse(localStorage.getItem(DONE_KEY));
+        if (d && d.day === done.day && d.sets) done = d;
+      } catch (e) {}
+      function saveDone() { try { localStorage.setItem(DONE_KEY, JSON.stringify(done)); } catch (e) {} }
+      function freshDay() { if (done.day !== getTodayFormatted()) done = { day: getTodayFormatted(), sets: {} }; }
+      function setCount(reps) {
+        const m = /^\s*(\d+)\s*[x×*]/i.exec(reps);
+        return m ? Math.min(12, Math.max(1, Number(m[1]))) : 1;
+      }
+
+      function renderHome() {
+        if (appData.schede.length === 0) {
+          schedeList.innerHTML =
+            '<div class="card empty-state">' +
+              '<p style="font-weight:700; color:#f8fafc; margin-bottom:4px;">Nessuna scheda presente</p>' +
+              '<p style="font-size:13.5px;">Tocca "+ Nuova Scheda" per creare il tuo primo allenamento.</p>' +
+            '</div>';
+          return;
+        }
+
+        schedeList.innerHTML = appData.schede.map(function (s) {
+          const count = s.exercises.length;
+          const label = count === 1 ? '1 esercizio' : count + ' esercizi';
+          const descHtml = s.desc ? '<p class="scheda-card-desc">' + escapeHtml(s.desc) + '</p>' : '';
+
+          const parts = splitName(s.name);
+          return (
+            '<article class="scheda-card" style="--c:' + colorOf(s) + '" data-open-scheda="' + escapeHtml(s.id) + '">' +
+              '<div class="scheda-card-top">' +
+                '<div><h2 class="scheda-card-title">' + escapeHtml(parts[0]) + '</h2><p class="scheda-sub">' + escapeHtml(parts[1]) + '</p></div>' +
+                '<div class="scheda-card-actions">' +
+                  '<button type="button" class="icon-btn" data-dup-scheda="' + escapeHtml(s.id) + '" aria-label="Duplica scheda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg></button>' +
+                  '<button type="button" class="icon-btn" data-edit-scheda="' + escapeHtml(s.id) + '" aria-label="Modifica scheda">' +
+                    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+                      '<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>' +
+                      '<path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>' +
+                    '</svg>' +
+                  '</button>' +
+                  '<button type="button" class="icon-btn danger" data-del-scheda="' + escapeHtml(s.id) + '" aria-label="Elimina scheda">' +
+                    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+                      '<polyline points="3 6 5 6 21 6"/>' +
+                      '<path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>' +
+                    '</svg>' +
+                  '</button>' +
+                '</div>' +
+              '</div>' +
+              descHtml +
+              '<div class="scheda-meta">' +
+                '<span class="count-pill">' + label + '</span>' +
+                '<span class="date-text">Creata: ' + escapeHtml(s.createdAt) + '</span>' +
+              '</div>' +
+            '</article>'
+          );
+        }).join('');
+      }
+
+      function renderDetail(flashIndex) {
+        const scheda = getActiveScheda();
+        if (!scheda) {
+          showHome();
+          return;
+        }
+
+        freshDay();
+        detailView.style.setProperty('--c', colorOf(scheda));
+        activeSchedaTitle.textContent = scheda.name;
+        if (scheda.desc) {
+          activeSchedaDesc.textContent = scheda.desc;
+          activeSchedaDesc.classList.remove('hidden');
+        } else {
+          activeSchedaDesc.classList.add('hidden');
+        }
+
+        const count = scheda.exercises.length;
+        activeSchedaCount.textContent = count === 1 ? '1 esercizio' : count + ' esercizi';
+        activeSchedaDate.textContent = 'Creata: ' + scheda.createdAt;
+
+        // Reorder toggle state
+        if (isReorderMode) {
+          btnToggleReorder.textContent = 'Fine';
+          btnToggleReorder.classList.add('active');
+          reorderInfoBar.classList.remove('hidden');
+        } else {
+          btnToggleReorder.textContent = 'Riordina';
+          btnToggleReorder.classList.remove('active');
+          reorderInfoBar.classList.add('hidden');
+        }
+
+        if (count === 0) {
+          exercisesTableBody.innerHTML =
+            '<div class="empty-state">' +
+              '<p style="font-size:14px;">Nessun esercizio in questa scheda.<br>Tocca “+ Esercizio” per iniziare.</p>' +
+            '</div>';
+          return;
+        }
+
+        if (isReorderMode) {
+          exercisesTableBody.innerHTML = scheda.exercises.map(function (ex, idx) {
+            const isFirst = idx === 0;
+            const isLast = idx === count - 1;
+            const flashCls = flashIndex === idx ? ' flash-moved' : '';
+
+            return (
+              '<div class="reorder-row' + flashCls + '" data-reorder-idx="' + idx + '" data-ex-id="' + escapeHtml(ex.id) + '">' +
+                '<div class="drag-handle" data-drag-handle="' + idx + '" aria-label="Trascina per spostare"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="2"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="9" cy="18" r="2"/><circle cx="15" cy="18" r="2"/></svg></div>' +
+                '<div class="reorder-info">' +
+                  '<span class="ex-index">' + (idx + 1) + '</span>' +
+                  '<span class="reorder-name">' + escapeHtml(ex.name) + '</span>' +
+                '</div>' +
+                '<div class="reorder-arrows">' +
+                  '<button type="button" class="arrow-move-btn" data-move-up="' + idx + '"' + (isFirst ? ' disabled' : '') + ' aria-label="Sposta su">↑</button>' +
+                  '<button type="button" class="arrow-move-btn" data-move-down="' + idx + '"' + (isLast ? ' disabled' : '') + ' aria-label="Sposta giù">↓</button>' +
+                '</div>' +
+              '</div>'
+            );
+          }).join('');
+        } else {
+          exercisesTableBody.innerHTML = scheda.exercises.map(function (ex, idx) {
+            const id = escapeHtml(ex.id);
+            const total = setCount(ex.reps);
+            const n = Math.min(total, done.sets[ex.id] || 0);
+            let sets = '';
+            for (let k = 1; k <= total; k++) {
+              sets += '<button type="button" class="set-btn' + (k <= n ? ' on' : '') + '" data-set="' + k + '" data-ex-id="' + id + '" aria-pressed="' + (k <= n) + '" aria-label="Serie ' + k + '">' + k + '</button>';
+            }
+            return (
+              '<div class="ex-card' + (n === total ? ' done' : '') + '">' +
+                '<div class="ex-head">' +
+                  '<span class="ex-index">' + (idx + 1) + '</span>' +
+                  '<span class="ex-title">' + escapeHtml(ex.name) + '</span>' +
+                  '<button type="button" class="icon-btn" data-rename-ex="' + id + '" aria-label="Modifica esercizio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>' +
+                  '<button type="button" class="icon-btn danger" data-del-ex="' + id + '" aria-label="Elimina esercizio" style="font-size:22px">&times;</button>' +
+                '</div>' +
+                '<div class="ex-fields">' +
+                  '<label class="field"><span>Serie × rip</span><input type="text" data-field="reps" data-ex-id="' + id + '" value="' + escapeHtml(ex.reps) + '"></label>' +
+                  '<label class="field"><span>Carico (kg)</span><input type="text" data-field="weight" data-ex-id="' + id + '" value="' + escapeHtml(ex.weight) + '"></label>' +
+                '</div>' +
+                (ex.prev ? '<div class="prev">Carico precedente: ' + escapeHtml(ex.prev) + ' kg</div>' : '') +
+                '<div class="sets">' + sets + '<span class="rest-label">Recupero ' + (ex.rest || 90) + 's</span></div>' +
+              '</div>'
+            );
+          }).join('');
+        }
+      }
+
+      /* ----------------------------------------------------------------------
+         SCHEDA CRUD EVENTS
+         ---------------------------------------------------------------------- */
+      headerBackBtn.addEventListener('click', showHome);
+      document.getElementById('brandHomeBtn').addEventListener('click', showHome);
+
+      document.getElementById('btnNewScheda').addEventListener('click', function () {
+        editingSchedaId = null;
+        schedaModalTitle.textContent = 'Nuova Scheda';
+        schedaNameInput.value = '';
+        schedaDescInput.value = '';
+        openModal(schedaModal);
+        setTimeout(function () { schedaNameInput.focus(); }, 120);
+      });
+
+      function openEditSchedaModal(id) {
+        const s = appData.schede.find(function (item) { return item.id === id; });
+        if (!s) return;
+        editingSchedaId = id;
+        schedaModalTitle.textContent = 'Modifica Scheda';
+        schedaNameInput.value = s.name;
+        schedaDescInput.value = s.desc || '';
+        openModal(schedaModal);
+        setTimeout(function () { schedaNameInput.focus(); }, 120);
+      }
+
+      function requestDeleteScheda(id) {
+        const s = appData.schede.find(function (item) { return item.id === id; });
+        if (!s) return;
+        openConfirm(
+          'Elimina Scheda',
+          'Vuoi eliminare definitivamente "' + s.name + '" e tutti i suoi esercizi?',
+          'Elimina',
+          function () {
+            appData.schede = appData.schede.filter(function (item) { return item.id !== id; });
+            saveData();
+            if (activeSchedaId === id) {
+              showHome();
+            } else {
+              renderHome();
+            }
+            showToast('Scheda eliminata');
+          }
+        );
+      }
+
+      schedaForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const name = schedaNameInput.value.trim();
+        const desc = schedaDescInput.value.trim();
+        if (!name) return;
+
+        if (editingSchedaId) {
+          const target = appData.schede.find(function (s) { return s.id === editingSchedaId; });
+          if (target) {
+            target.name = name;
+            target.desc = desc;
+            saveData();
+            showToast('Scheda aggiornata');
+          }
+        } else {
+          appData.schede.unshift({
+            id: generateId('scheda'),
+            name: name,
+            desc: desc,
+            createdAt: getTodayFormatted(),
+            exercises: []
+          });
+          saveData();
+          showToast('Nuova scheda creata');
+        }
+
+        closeModal(schedaModal);
+        if (activeSchedaId) {
+          renderDetail();
+        } else {
+          renderHome();
+        }
+      });
+
+      schedeList.addEventListener('click', function (e) {
+        const editBtn = e.target.closest('[data-edit-scheda]');
+        if (editBtn) {
+          e.stopPropagation();
+          openEditSchedaModal(editBtn.getAttribute('data-edit-scheda'));
+          return;
+        }
+        const delBtn = e.target.closest('[data-del-scheda]');
+        if (delBtn) {
+          e.stopPropagation();
+          requestDeleteScheda(delBtn.getAttribute('data-del-scheda'));
+          return;
+        }
+        const dupBtn = e.target.closest('[data-dup-scheda]');
+        if (dupBtn) {
+          const i = appData.schede.findIndex(function (x) { return x.id === dupBtn.getAttribute('data-dup-scheda'); });
+          if (i < 0) return;
+          const copy = JSON.parse(JSON.stringify(appData.schede[i]));
+          copy.id = generateId('scheda');
+          copy.name += ' (copia)';
+          copy.createdAt = getTodayFormatted();
+          copy.exercises.forEach(function (x) { x.id = generateId('ex'); });
+          appData.schede.splice(i + 1, 0, copy);
+          saveData();
+          renderHome();
+          showToast('Scheda duplicata');
+          return;
+        }
+        const card = e.target.closest('[data-open-scheda]');
+        if (card) {
+          openScheda(card.getAttribute('data-open-scheda'));
+        }
+      });
+
+      document.getElementById('btnEditActiveScheda').addEventListener('click', function () {
+        if (activeSchedaId) openEditSchedaModal(activeSchedaId);
+      });
+
+      /* ----------------------------------------------------------------------
+         EXERCISE CRUD & REORDER (BUTTONS + POINTER/TOUCH DRAG & DROP)
+         ---------------------------------------------------------------------- */
+      const addExerciseForm = document.getElementById('addExerciseForm');
+      const newExName = document.getElementById('newExName');
+      const newExReps = document.getElementById('newExReps');
+      const newExWeight = document.getElementById('newExWeight');
+
+      addExerciseForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const scheda = getActiveScheda();
+        if (!scheda) return;
+
+        const name = newExName.value.trim();
+        if (!name) return;
+
+        const reps = newExReps.value.trim() || '3 × 10';
+        const weight = newExWeight.value.trim() || '0';
+
+        closeModal(document.getElementById('addModal'));
+        scheda.exercises.push({
+          id: generateId('ex'),
+          name: name,
+          reps: reps,
+          weight: weight
+        });
+
+        saveData();
+        newExName.value = '';
+        newExReps.value = '3 × 10';
+        newExWeight.value = '0';
+        renderDetail();
+        showToast('Esercizio aggiunto');
+      });
+
+      document.getElementById('fabAdd').addEventListener('click', function () {
+        openModal(document.getElementById('addModal'));
+        setTimeout(function () { newExName.focus(); }, 120);
+      });
+      document.getElementById('btnResetSets').addEventListener('click', function () {
+        const sc = getActiveScheda();
+        if (!sc) return;
+        sc.exercises.forEach(function (x) { delete done.sets[x.id]; });
+        saveDone();
+        renderDetail();
+      });
+
+      // Ricorda il carico precedente quando lo cambi
+      let weightBefore = '';
+      exercisesTableBody.addEventListener('focusin', function (e) {
+        if (e.target.getAttribute('data-field') === 'weight') weightBefore = e.target.value;
+      });
+      exercisesTableBody.addEventListener('change', function (e) {
+        const field = e.target.getAttribute('data-field');
+        const sc = getActiveScheda();
+        if (!field || !sc) return;
+        const ex = sc.exercises.find(function (x) { return x.id === e.target.getAttribute('data-ex-id'); });
+        if (ex && field === 'weight' && weightBefore && weightBefore !== e.target.value) {
+          ex.prev = weightBefore;
+          saveData();
+        }
+        setTimeout(function () {
+          if (!exercisesTableBody.contains(document.activeElement) || document.activeElement.tagName !== 'INPUT') renderDetail();
+        }, 0);
+      });
+
+      btnToggleReorder.addEventListener('click', function () {
+        isReorderMode = !isReorderMode;
+        renderDetail();
+      });
+
+      function moveExercise(fromIdx, toIdx) {
+        const scheda = getActiveScheda();
+        if (!scheda) return;
+        const len = scheda.exercises.length;
+        if (fromIdx < 0 || fromIdx >= len || toIdx < 0 || toIdx >= len || fromIdx === toIdx) return;
+
+        const item = scheda.exercises.splice(fromIdx, 1)[0];
+        scheda.exercises.splice(toIdx, 0, item);
+        saveData();
+        renderDetail(toIdx);
+      }
+
+      // Auto-save inline edits
+      exercisesTableBody.addEventListener('input', function (e) {
+        const input = e.target;
+        const field = input.getAttribute('data-field');
+        const exId = input.getAttribute('data-ex-id');
+        if (!field || !exId) return;
+
+        const scheda = getActiveScheda();
+        if (!scheda) return;
+        const ex = scheda.exercises.find(function (item) { return item.id === exId; });
+        if (!ex) return;
+
+        ex[field] = input.value;
+        saveData();
+      });
+
+      // Delegated clicks inside table body
+      exercisesTableBody.addEventListener('click', function (e) {
+        const setBtn = e.target.closest('[data-set]');
+        if (setBtn) {
+          const sc = getActiveScheda();
+          const ex = sc && sc.exercises.find(function (x) { return x.id === setBtn.getAttribute('data-ex-id'); });
+          if (!ex) return;
+          freshDay();
+          const k = Number(setBtn.getAttribute('data-set'));
+          const before = done.sets[ex.id] || 0;
+          done.sets[ex.id] = before >= k ? k - 1 : k;
+          saveDone();
+          renderDetail();
+          if (done.sets[ex.id] > before) startRest(ex.rest || 90);
+          return;
+        }
+
+        // Reorder arrows
+        const upBtn = e.target.closest('[data-move-up]');
+        if (upBtn && !upBtn.disabled) {
+          const idx = parseInt(upBtn.getAttribute('data-move-up'), 10);
+          moveExercise(idx, idx - 1);
+          return;
+        }
+        const downBtn = e.target.closest('[data-move-down]');
+        if (downBtn && !downBtn.disabled) {
+          const idx = parseInt(downBtn.getAttribute('data-move-down'), 10);
+          moveExercise(idx, idx + 1);
+          return;
+        }
+
+        // Elimina con possibilità di annullare
+        const delBtn = e.target.closest('[data-del-ex]');
+        if (delBtn) {
+          const scheda = getActiveScheda();
+          if (!scheda) return;
+          const i = scheda.exercises.findIndex(function (x) { return x.id === delBtn.getAttribute('data-del-ex'); });
+          if (i < 0) return;
+          const removed = scheda.exercises.splice(i, 1)[0];
+          saveData();
+          renderDetail();
+          showToast('Esercizio eliminato', function () {
+            scheda.exercises.splice(i, 0, removed);
+            saveData();
+            if (activeSchedaId === scheda.id) renderDetail();
+          });
+          return;
+        }
+
+        // Rename exercise
+        const renameTrigger = e.target.closest('[data-rename-ex]');
+        if (renameTrigger) {
+          const exId = renameTrigger.getAttribute('data-rename-ex');
+          const scheda = getActiveScheda();
+          if (!scheda) return;
+          const ex = scheda.exercises.find(function (item) { return item.id === exId; });
+          if (!ex) return;
+
+          renamingExerciseId = exId;
+          exerciseRenameInput.value = ex.name;
+          document.getElementById('exerciseRestInput').value = ex.rest || 90;
+          openModal(exerciseModal);
+          setTimeout(function () {
+            exerciseRenameInput.focus();
+            exerciseRenameInput.select();
+          }, 120);
+        }
+      });
+
+      exerciseRenameForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const scheda = getActiveScheda();
+        if (!scheda || !renamingExerciseId) return;
+        const newName = exerciseRenameInput.value.trim();
+        if (!newName) return;
+
+        const ex = scheda.exercises.find(function (item) { return item.id === renamingExerciseId; });
+        if (ex) {
+          ex.name = newName;
+          const r = parseInt(document.getElementById('exerciseRestInput').value, 10);
+          if (r > 0) ex.rest = Math.max(5, Math.min(5999, r));
+          saveData();
+          renderDetail();
+          showToast('Esercizio aggiornato');
+        }
+        renamingExerciseId = null;
+        closeModal(exerciseModal);
+      });
+
+      /* ----------------------------------------------------------------------
+         CUSTOM POINTER / TOUCH DRAG & DROP (ANDROID WEBVIEW SAFE)
+         ---------------------------------------------------------------------- */
+      let dragState = null;
+
+      function startDrag(clientX, clientY, handleEl) {
+        const row = handleEl.closest('.reorder-row');
+        if (!row) return;
+        const fromIdx = parseInt(row.getAttribute('data-reorder-idx'), 10);
+        const rect = row.getBoundingClientRect();
+
+        // Create floating ghost clone
+        const ghost = document.createElement('div');
+        ghost.className = 'drag-ghost';
+        ghost.style.width = rect.width + 'px';
+        ghost.style.left = rect.left + 'px';
+        ghost.style.top = rect.top + 'px';
+
+        const scheda = getActiveScheda();
+        const ex = scheda && scheda.exercises[fromIdx];
+        ghost.innerHTML =
+          '<span style="color:#ff8a2b;"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="2"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="9" cy="18" r="2"/><circle cx="15" cy="18" r="2"/></svg></span>' +
+          '<span class="ex-index">' + (fromIdx + 1) + '</span>' +
+          '<span class="reorder-name" style="flex:1;">' + escapeHtml(ex ? ex.name : '') + '</span>';
+
+        document.body.appendChild(ghost);
+        row.classList.add('is-dragging');
+
+        dragState = {
+          fromIdx: fromIdx,
+          targetIdx: fromIdx,
+          offsetY: clientY - rect.top,
+          ghost: ghost,
+          sourceRow: row
+        };
+      }
+
+      function moveDrag(clientY) {
+        if (!dragState) return;
+        dragState.ghost.style.top = (clientY - dragState.offsetY) + 'px';
+
+        const rows = Array.prototype.slice.call(exercisesTableBody.querySelectorAll('.reorder-row'));
+        rows.forEach(function (r) {
+          r.classList.remove('drop-before', 'drop-after');
+        });
+
+        let newTarget = dragState.fromIdx;
+        for (let i = 0; i < rows.length; i++) {
+          const rRect = rows[i].getBoundingClientRect();
+          const midY = rRect.top + rRect.height / 2;
+          if (clientY < midY) {
+            newTarget = i;
+            if (i !== dragState.fromIdx) {
+              rows[i].classList.add('drop-before');
+            }
+            break;
+          }
+          if (i === rows.length - 1) {
+            newTarget = i;
+            if (i !== dragState.fromIdx) {
+              rows[i].classList.add('drop-after');
+            }
+          }
+        }
+        dragState.targetIdx = newTarget;
+      }
+
+      function endDrag() {
+        if (!dragState) return;
+        const fromIdx = dragState.fromIdx;
+        const targetIdx = dragState.targetIdx;
+
+        if (dragState.ghost && dragState.ghost.parentNode) {
+          dragState.ghost.parentNode.removeChild(dragState.ghost);
+        }
+        if (dragState.sourceRow) {
+          dragState.sourceRow.classList.remove('is-dragging');
+        }
+        exercisesTableBody.querySelectorAll('.reorder-row').forEach(function (r) {
+          r.classList.remove('drop-before', 'drop-after');
+        });
+
+        dragState = null;
+        dragY = null;
+
+        if (fromIdx !== targetIdx) {
+          moveExercise(fromIdx, targetIdx);
+        }
+      }
+
+      // Pointer Events (modern Android WebView & Desktop)
+      exercisesTableBody.addEventListener('pointerdown', function (e) {
+        if (!isReorderMode) return;
+        const handle = e.target.closest('[data-drag-handle]');
+        if (!handle) return;
+        e.preventDefault();
+        if (handle.setPointerCapture) {
+          try { handle.setPointerCapture(e.pointerId); } catch (err) {}
+        }
+        startDrag(e.clientX, e.clientY, handle);
+      });
+
+      window.addEventListener('pointermove', function (e) {
+        if (!dragState) return;
+        e.preventDefault();
+        moveDrag(e.clientY);
+        dragY = e.clientY;
+      }, { passive: false });
+
+      let dragY = null;
+      setInterval(function () {
+        if (!dragState || dragY === null) return;
+        const step = dragY < 130 ? -12 : (dragY > window.innerHeight - 90 ? 12 : 0);
+        if (step) { window.scrollBy(0, step); moveDrag(dragY); }
+      }, 30);
+
+      window.addEventListener('pointerup', function () {
+        if (dragState) endDrag();
+      });
+
+      window.addEventListener('pointercancel', function () {
+        if (dragState) endDrag();
+      });
+
+      // Touch fallback for older WebViews without Pointer Events
+      if (!window.PointerEvent) {
+        exercisesTableBody.addEventListener('touchstart', function (e) {
+          if (!isReorderMode || !e.touches[0]) return;
+          const handle = e.target.closest('[data-drag-handle]');
+          if (!handle) return;
+          e.preventDefault();
+          startDrag(e.touches[0].clientX, e.touches[0].clientY, handle);
+        }, { passive: false });
+
+        window.addEventListener('touchmove', function (e) {
+          if (!dragState || !e.touches[0]) return;
+          e.preventDefault();
+          moveDrag(e.touches[0].clientY);
+        }, { passive: false });
+
+        window.addEventListener('touchend', function () {
+          if (dragState) endDrag();
+        });
+      }
+
+      /* ----------------------------------------------------------------------
+         BACKUP, IMPORT & RESET DEFAULTS
+         ---------------------------------------------------------------------- */
+      document.getElementById('openBackupBtn').addEventListener('click', function () {
+        jsonTextArea.value = JSON.stringify(appData, null, 2);
+        openModal(backupModal);
+      });
+
+      document.getElementById('btnExportFile').addEventListener('click', function () {
+        const json = JSON.stringify(appData, null, 2);
+        const name = 'mygym_backup_' + getTodayFormatted().replace(/\//g, '-') + '.json';
+        function download() {
+          try {
+            const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = name;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+            showToast('Download avviato. Se non trovi il file, usa "Copia Dati"');
+          } catch (err) {
+            showToast('Esportazione non riuscita: usa "Copia Dati"');
+          }
+        }
+        try {
+          const file = new File([json], name, { type: 'application/json' });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            navigator.share({ files: [file] }).catch(function (e) { if (e.name !== 'AbortError') download(); });
+            return;
+          }
+        } catch (e) {}
+        download();
+      });
+
+      document.getElementById('btnImportFile').addEventListener('click', function () {
+        importFileInput.value = '';
+        importFileInput.click();
+      });
+
+      function applyImportedJson(rawText) {
+        try {
+          const parsed = normalize(JSON.parse(rawText));
+          if (!parsed) throw new Error('Struttura JSON non valida');
+          openConfirm(
+            'Importa Backup',
+            'Vuoi sostituire le schede attuali con le ' + parsed.schede.length + ' schede del backup?',
+            'Importa',
+            function () {
+              appData = parsed;
+              saveData();
+              closeModal(backupModal);
+              showHome();
+              showToast('Backup importato con successo');
+            }
+          );
+        } catch (err) {
+          showToast('Testo o file JSON non valido');
+        }
+      }
+
+      importFileInput.addEventListener('change', function (e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          applyImportedJson(ev.target.result);
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById('btnCopyJson').addEventListener('click', function () {
+        jsonTextArea.value = JSON.stringify(appData, null, 2);
+        jsonTextArea.select();
+        jsonTextArea.setSelectionRange(0, 999999);
+        let ok = false;
+        try { ok = document.execCommand('copy'); } catch (err) {}
+        showToast(ok ? 'JSON copiato negli appunti' : 'Copia non riuscita: seleziona il testo a mano');
+      });
+
+      document.getElementById('btnApplyJsonText').addEventListener('click', function () {
+        const text = jsonTextArea.value.trim();
+        if (!text) return;
+        applyImportedJson(text);
+      });
+
+      document.getElementById('btnResetDefaults').addEventListener('click', function () {
+        openConfirm(
+          'Ripristina Schede Predefinite',
+          'Vuoi ripristinare le 3 schede predefinite (A, B, C)? Le modifiche attuali andranno perse.',
+          'Ripristina',
+          function () {
+            appData = getDefaultData();
+            saveData();
+            closeModal(backupModal);
+            showHome();
+            showToast('Schede predefinite ripristinate');
+          }
+        );
+      });
+
+      /* ----------------------------------------------------------------------
+         TIMER RECUPERO & CRONOMETRO (OFFLINE WEB AUDIO + VIBRATION)
+         ---------------------------------------------------------------------- */
+      const timerModal = document.getElementById('timerModal');
+      const openTimerBtn = document.getElementById('openTimerBtn');
+      const headerTimerText = document.getElementById('headerTimerText');
+      const timerFlashBanner = document.getElementById('timerFlashBanner');
+      const closeFlashBanner = document.getElementById('closeFlashBanner');
+
+      const tabCountdown = document.getElementById('tabCountdown');
+      const tabStopwatch = document.getElementById('tabStopwatch');
+      const countdownPanel = document.getElementById('countdownPanel');
+      const stopwatchPanel = document.getElementById('stopwatchPanel');
+
+      const timerMainDigits = document.getElementById('timerMainDigits');
+      const timerProgressBar = document.getElementById('timerProgressBar');
+      const customMin = document.getElementById('customMin');
+      const customSec = document.getElementById('customSec');
+      const presetBtns = document.querySelectorAll('[data-preset]');
+
+      const btnCountdownToggle = document.getElementById('btnCountdownToggle');
+      const btnCountdownReset = document.getElementById('btnCountdownReset');
+      const btnStopwatchToggle = document.getElementById('btnStopwatchToggle');
+      const btnStopwatchLap = document.getElementById('btnStopwatchLap');
+      const btnStopwatchReset = document.getElementById('btnStopwatchReset');
+      const lapsList = document.getElementById('lapsList');
+
+      let activeTab = 'countdown'; // 'countdown' | 'stopwatch'
+      let totalSeconds = 90;
+      let remainingSeconds = 90;
+      let elapsedSeconds = 0;
+      let laps = [];
+      // Timer e cronometro indipendenti, calcolati sull'orologio
+      let endAt = null;      // fine del recupero (ms)
+      let startAt = null;    // inizio del cronometro (ms)
+      let banked = 0;        // tempo cronometro accumulato (ms)
+      let audioCtx = null;
+      let wakeLock = null;
+      let flashTimeout = null;
+
+      function formatMMSS(sec) {
+        const safe = Math.max(0, Math.floor(sec));
+        const m = Math.floor(safe / 60);
+        const s = safe % 60;
+        return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+      }
+
+      function playTripleBeep() {
+        try {
+          if (navigator.vibrate) {
+            navigator.vibrate([200, 100, 200]);
+          }
+        } catch (e) {}
+
+        try {
+          if (!audioCtx) return;
+          audioCtx.resume();
+          const now = audioCtx.currentTime;
+          [0, 0.22, 0.44].forEach(function (offset) {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.frequency.setValueAtTime(880, now + offset);
+            gain.gain.setValueAtTime(0.001, now + offset);
+            gain.gain.exponentialRampToValueAtTime(0.3, now + offset + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.16);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + offset);
+            osc.stop(now + offset + 0.18);
+          });
+        } catch (err) {
+          console.error('Web Audio non disponibile:', err);
+        }
+      }
+
+      // Va chiamata da un tocco, altrimenti il browser può bloccare il suono
+      function unlockAudio() {
+        try {
+          const A = window.AudioContext || window.webkitAudioContext;
+          if (A && !audioCtx) audioCtx = new A();
+          if (audioCtx) audioCtx.resume();
+        } catch (e) {}
+      }
+
+      // Schermo acceso con scheda aperta o tempo in corso
+      let wakeBusy = false;
+      function keepAwake() {
+        setTimeout(function () {
+          const want = activeSchedaId !== null || endAt !== null || startAt !== null;
+          if (!navigator.wakeLock || wakeBusy) return;
+          if (want && !wakeLock && !document.hidden) {
+            wakeBusy = true;
+            navigator.wakeLock.request('screen').then(function (l) {
+              wakeLock = l;
+              l.addEventListener('release', function () { wakeLock = null; });
+            }).catch(function () {}).then(function () { wakeBusy = false; });
+          } else if (!want && wakeLock) {
+            wakeLock.release();
+          }
+        }, 0);
+      }
+
+      function triggerFlashBanner() {
+        clearTimeout(flashTimeout);
+        timerFlashBanner.classList.add('show');
+        flashTimeout = setTimeout(function () {
+          timerFlashBanner.classList.remove('show');
+        }, 5000);
+      }
+
+      closeFlashBanner.addEventListener('click', function () {
+        clearTimeout(flashTimeout);
+        timerFlashBanner.classList.remove('show');
+      });
+
+      function updateTimerUI() {
+        const resting = endAt !== null;
+        const watching = startAt !== null;
+        openTimerBtn.classList.toggle('running', resting || watching);
+        if (resting) headerTimerText.textContent = formatMMSS(remainingSeconds);
+        else if (watching) headerTimerText.textContent = formatMMSS(elapsedSeconds);
+        else headerTimerText.textContent = 'Timer';
+
+        document.getElementById('restBar').classList.toggle('hidden', !resting);
+        document.getElementById('restBarTime').textContent = formatMMSS(remainingSeconds);
+
+        const isCount = activeTab === 'countdown';
+        const value = isCount ? remainingSeconds : elapsedSeconds;
+        const frac = isCount ? (totalSeconds ? remainingSeconds / totalSeconds : 0) : (elapsedSeconds % 60) / 60;
+        timerMainDigits.textContent = formatMMSS(value);
+        timerMainDigits.classList.toggle('accent', isCount ? resting : watching);
+        document.getElementById('timerProgressRing').style.strokeDashoffset = 578.05 * (1 - Math.max(0, Math.min(1, frac)));
+        btnCountdownToggle.textContent = resting ? 'Pausa' : 'Avvia';
+        btnStopwatchToggle.textContent = watching ? 'Pausa' : 'Avvia';
+      }
+
+      function tick() {
+        const now = Date.now();
+        if (startAt !== null) elapsedSeconds = Math.floor((banked + now - startAt) / 1000);
+        if (endAt !== null) {
+          remainingSeconds = Math.max(0, Math.ceil((endAt - now) / 1000));
+          if (remainingSeconds === 0) {
+            endAt = null;
+            playTripleBeep();
+            triggerFlashBanner();
+            keepAwake();
+          }
+        }
+        updateTimerUI();
+      }
+      setInterval(tick, 250);
+      document.addEventListener('visibilitychange', function () {
+        if (!document.hidden) { tick(); keepAwake(); }
+      });
+
+      function stopTicker(mode) {
+        tick();
+        if (mode === 'countdown') endAt = null;
+        if (mode === 'stopwatch' && startAt !== null) {
+          banked += Date.now() - startAt;
+          startAt = null;
+        }
+        updateTimerUI();
+        keepAwake();
+      }
+
+      function startTicker(mode) {
+        unlockAudio();
+        if (mode === 'countdown') {
+          if (remainingSeconds <= 0) remainingSeconds = totalSeconds;
+          endAt = Date.now() + remainingSeconds * 1000;
+        } else {
+          startAt = Date.now();
+        }
+        updateTimerUI();
+        keepAwake();
+      }
+
+      function startRest(sec) {
+        stopTicker('countdown');
+        setCountdownSeconds(sec);
+        startTicker('countdown');
+      }
+
+      function addTime(delta) {
+        tick();
+        if (endAt === null) return;
+        const left = Math.max(1, remainingSeconds + delta);
+        endAt = Date.now() + left * 1000;
+        remainingSeconds = left;
+        if (left > totalSeconds) totalSeconds = left;
+        updateTimerUI();
+      }
+      document.getElementById('restPlus').addEventListener('click', function () { addTime(15); });
+      document.getElementById('restSkip').addEventListener('click', function () {
+        stopTicker('countdown');
+        remainingSeconds = totalSeconds;
+        updateTimerUI();
+      });
+
+      function setCountdownSeconds(sec) {
+        const clamped = Math.max(5, Math.min(5999, Math.floor(sec)));
+        totalSeconds = clamped;
+        remainingSeconds = clamped;
+        customMin.value = Math.floor(clamped / 60);
+        customSec.value = clamped % 60;
+        presetBtns.forEach(function (b) {
+          b.classList.toggle('selected', Number(b.getAttribute('data-preset')) === clamped);
+        });
+        updateTimerUI();
+      }
+
+      function renderLaps() {
+        if (laps.length === 0) {
+          lapsList.classList.add('hidden');
+          lapsList.innerHTML = '';
+          return;
+        }
+        lapsList.classList.remove('hidden');
+        lapsList.innerHTML = laps.map(function (timeStr, i) {
+          const num = laps.length - i;
+          return (
+            '<div class="lap-item">' +
+              '<span style="color: var(--text-muted); font-weight: 700;">Giro ' + num + '</span>' +
+              '<span style="color: var(--accent-light); font-weight: 800;">' + timeStr + '</span>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      openTimerBtn.addEventListener('click', function () {
+        openModal(timerModal);
+        updateTimerUI();
+      });
+
+      tabCountdown.addEventListener('click', function () {
+        activeTab = 'countdown';
+        tabCountdown.classList.add('active');
+        tabStopwatch.classList.remove('active');
+        countdownPanel.classList.remove('hidden');
+        stopwatchPanel.classList.add('hidden');
+        updateTimerUI();
+      });
+
+      tabStopwatch.addEventListener('click', function () {
+        activeTab = 'stopwatch';
+        tabStopwatch.classList.add('active');
+        tabCountdown.classList.remove('active');
+        stopwatchPanel.classList.remove('hidden');
+        countdownPanel.classList.add('hidden');
+        updateTimerUI();
+      });
+
+      presetBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          stopTicker('countdown');
+          setCountdownSeconds(Number(btn.getAttribute('data-preset')));
+        });
+      });
+
+      document.getElementById('btnMinus15').addEventListener('click', function () {
+        if (endAt !== null) addTime(-15); else setCountdownSeconds(totalSeconds - 15);
+      });
+
+      document.getElementById('btnPlus15').addEventListener('click', function () {
+        if (endAt !== null) addTime(15); else setCountdownSeconds(totalSeconds + 15);
+      });
+
+      function onCustomTimeChange() {
+        stopTicker('countdown');
+        const m = Math.max(0, parseInt(customMin.value, 10) || 0);
+        const s = Math.max(0, Math.min(59, parseInt(customSec.value, 10) || 0));
+        setCountdownSeconds(m * 60 + s);
+      }
+
+      customMin.addEventListener('change', onCustomTimeChange);
+      customSec.addEventListener('change', onCustomTimeChange);
+
+      btnCountdownToggle.addEventListener('click', function () {
+        if (endAt !== null) stopTicker('countdown'); else startTicker('countdown');
+      });
+
+      btnCountdownReset.addEventListener('click', function () {
+        stopTicker('countdown');
+        remainingSeconds = totalSeconds;
+        updateTimerUI();
+      });
+
+      btnStopwatchToggle.addEventListener('click', function () {
+        if (startAt !== null) stopTicker('stopwatch'); else startTicker('stopwatch');
+      });
+
+      btnStopwatchLap.addEventListener('click', function () {
+        tick();
+        if (elapsedSeconds === 0 && startAt === null) return;
+        laps.unshift(formatMMSS(elapsedSeconds));
+        renderLaps();
+      });
+
+      btnStopwatchReset.addEventListener('click', function () {
+        stopTicker('stopwatch');
+        banked = 0;
+        elapsedSeconds = 0;
+        laps = [];
+        renderLaps();
+        updateTimerUI();
+      });
+
+      /* ----------------------------------------------------------------------
+         INIT
+         ---------------------------------------------------------------------- */
+      renderHome();
+      updateTimerUI();
+    })();
+  </script>
+</body>
+</html>
